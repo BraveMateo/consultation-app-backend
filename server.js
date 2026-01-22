@@ -1,36 +1,36 @@
+// 1️⃣ Import packages
 const express = require("express");
-const cors = require("cors");
+const dotenv = require("dotenv");
 const mongoose = require("mongoose");
-require("dotenv").config();
+
+// 2️⃣ Import routes
 const authRoutes = require("./routes/auth");
 const messageRoutes = require("./routes/message");
 const webhookRoutes = require("./routes/webhook");
 
+// 3️⃣ Initialize dotenv
+dotenv.config();
+
+// 4️⃣ Initialize app
+const app = express();
+
+// 5️⃣ Middlewares
+app.use(express.json()); // for parsing JSON
+
+// 6️⃣ Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/message", messageRoutes);
 app.use("/api/webhook", webhookRoutes);
 
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-// Connect to MongoDB
+// 7️⃣ Connect to MongoDB
 mongoose
   .connect(process.env.MONGO_URI, {
     useNewUrlParser: true,
     useUnifiedTopology: true,
   })
   .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.log(err));
+  .catch((err) => console.log("MongoDB connection error:", err));
 
-// Test route
-app.get("/", (req, res) => {
-  res.send("Server running");
-});
-app.use("/api/auth", authRoutes);
-app.use("/api/message", messageRoutes);
-app.use("/api/webhook", webhookRoutes);
-
-// Start server
+// 8️⃣ Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
